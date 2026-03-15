@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI NPC 对话 Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    h1 { font-size: 1.5rem; margin-bottom: 16px; color: #00d9ff; }
+    .npc-select { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .npc-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid #333; background: #16213e; color: #eee; cursor: pointer; }
+    .npc-btn:hover { background: #0f3460; border-color: #00d9ff; }
+    .npc-btn.active { background: #00d9ff; color: #1a1a2e; }
+    .chat { border: 1px solid #333; border-radius: 12px; height: 360px; overflow-y: auto; padding: 16px; background: #0f0f1a; margin-bottom: 12px; }
+    .msg { margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; max-width: 85%; }
+    .msg.user { background: #16213e; margin-left: auto; }
+    .msg.npc { background: #0f3460; }
+    .msg .role { font-size: 0.75rem; color: #888; margin-bottom: 4px; }
+    .input-row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 12px 16px; border-radius: 8px; border: 1px solid #333; background: #16213e; color: #eee; }
+    button { padding: 12px 24px; border-radius: 8px; border: none; background: #00d9ff; color: #1a1a2e; font-weight: 600; cursor: pointer; }
+    button:hover { background: #00b8d9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .sse-hint { font-size: 0.8rem; color: #666; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 AI NPC 对话系统 - 在线 Demo</h1>
+    <div class="npc-select" id="npcSelect"></div>
+    <div class="chat" id="chat"></div>
+    <div class="input-row">
+      <input type="text" id="input" placeholder="输入消息，与 NPC 对话..." maxlength="500">
+      <button id="send">发送</button>
+    </div>
+    <p class="sse-hint">💡 支持 SSE 流式输出，请在 /chat/stream 接口体验</p>
+  </div>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:8000/api/v1';
+    let selectedNpc = 'merchant';
+    let sessionId = 'web_' + Date.now();
+
+    async function loadNpcs() {
+      const res = await fetch(API_BASE + '/npcs');
+      const data = await res.json();
+      const container = document.getElementById('npcSelect');
+      data.npcs.forEach(npc => {
+        const btn = document.createElement('button');
+        btn.className = 'npc-btn' + (npc.id === selectedNpc ? ' active' : '');
+        btn.textContent = npc.name;
+        btn.onclick = () => {
+          selectedNpc = npc.id;
+          document.querySelectorAll('.npc-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function addMsg(role, content) {
+      const chat = document.getElementById('chat');
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.innerHTML = `<span class="role">${role === 'user' ? '你' : 'NPC'}</span><div>${content}</div>`;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('input');
+      const btn = document.getElementById('send');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      addMsg('user', msg);
+      input.value = '';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(API_BASE + '/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: 'web_user',
+            npc_id: selectedNpc,
+            message: msg,
+            session_id: sessionId,
+          }),
+        });
+        const data = await res.json();
+        addMsg('npc', data.reply);
+      } catch (e) {
+        addMsg('npc', '⚠️ 连接失败，请确保后端已启动: uvicorn app.main:app --reload');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('send').onclick = sendMessage;
+    document.getElementById('input').onkeydown = (e) => {
+      if (e.key === 'Enter') sendMessage();
+    };
+
+    loadNpcs();
+  </script>
+</body>
+</html>

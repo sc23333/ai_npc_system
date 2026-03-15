@@ -1,0 +1,204 @@
+[gd_scene load_steps=8 format=3 uid="uid://c8x7m2k9n4wpq"]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Texture2D" path="res://assets/grass_tile.png" id="5_grass"]
+[ext_resource type="Script" path="res://scripts/npc.gd" id="2_npc"]
+[ext_resource type="Script" path="res://scripts/dialogue_ui.gd" id="3_dialogue"]
+[ext_resource type="Script" path="res://scripts/game.gd" id="4_game"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(16, 24)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
+radius = 24.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
+bg_color = Color(0.12, 0.14, 0.18, 0.96)
+border_width_left = 2
+border_width_right = 0
+border_width_top = 0
+border_width_bottom = 0
+border_color = Color(0.35, 0.45, 0.4, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 8
+
+[node name="Game" type="Node2D"]
+script = ExtResource("4_game")
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="ColorRect" type="ColorRect" parent="Background"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.29, 0.45, 0.31, 1)
+
+[node name="Ground" type="TextureRect" parent="Background"]
+anchors_preset = 12
+anchor_top = 0.75
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = ExtResource("5_grass")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(220, 180)
+script = ExtResource("1_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("RectangleShape2D_player")
+
+[node name="Sprite" type="ColorRect" parent="Player"]
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 12.0
+color = Color(0.29, 0.48, 0.77, 1)
+
+[node name="Label" type="Label" parent="Player"]
+offset_left = -24.0
+offset_top = -18.0
+offset_right = 24.0
+offset_bottom = -12.0
+theme_override_colors/font_color = Color(0.94, 0.94, 0.94, 1)
+theme_override_font_sizes/font_size = 8
+text = "你"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NPCs" type="Node2D" parent="."]
+
+[node name="Merchant" type="Area2D" parent="NPCs"]
+position = Vector2(120, 280)
+script = ExtResource("2_npc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Merchant"]
+shape = SubResource("CircleShape2D_npc")
+
+[node name="Sprite" type="ColorRect" parent="NPCs/Merchant"]
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 12.0
+color = Color(0.72, 0.36, 0.18, 1)
+
+[node name="Label" type="Label" parent="NPCs/Merchant"]
+offset_left = -32.0
+offset_top = -22.0
+offset_right = 32.0
+offset_bottom = -12.0
+theme_override_colors/font_color = Color(0.94, 0.94, 0.94, 1)
+theme_override_font_sizes/font_size = 8
+text = "杂货商老王"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Elder" type="Area2D" parent="NPCs"]
+position = Vector2(350, 200)
+script = ExtResource("2_npc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Elder"]
+shape = SubResource("CircleShape2D_npc")
+
+[node name="Sprite" type="ColorRect" parent="NPCs/Elder"]
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 12.0
+color = Color(0.42, 0.29, 0.55, 1)
+
+[node name="Label" type="Label" parent="NPCs/Elder"]
+offset_left = -32.0
+offset_top = -22.0
+offset_right = 32.0
+offset_bottom = -12.0
+theme_override_colors/font_color = Color(0.94, 0.94, 0.94, 1)
+theme_override_font_sizes/font_size = 8
+text = "村长张老"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DialogueLayer" type="CanvasLayer" parent="."]
+
+[node name="DialogueUI" type="PanelContainer" parent="DialogueLayer"]
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+anchor_offset_left = -220.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+script = ExtResource("3_dialogue")
+
+[node name="VBox" type="VBoxContainer" parent="DialogueLayer/DialogueUI"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="DialogueLayer/DialogueUI/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.65, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+text = "对话"
+
+[node name="ChatDisplay" type="RichTextLabel" parent="DialogueLayer/DialogueUI/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.88, 0.91, 0.85, 1)
+bbcode_enabled = true
+text = "走近 NPC 按 E 键对话"
+fit_content = true
+scroll_following = true
+
+[node name="InputRow" type="HBoxContainer" parent="DialogueLayer/DialogueUI/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InputLine" type="LineEdit" parent="DialogueLayer/DialogueUI/VBox/InputRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "输入消息..."
+max_length = 256
+
+[node name="SendBtn" type="Button" parent="DialogueLayer/DialogueUI/VBox/InputRow"]
+layout_mode = 2
+text = "发送"
+
+[node name="Hint" type="Label" parent="DialogueLayer/DialogueUI/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.65, 1)
+theme_override_font_sizes/font_size = 11
+text = "WASD 移动 | E 对话"
+
+[node name="Bubble" type="PanelContainer" parent="DialogueLayer"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -80.0
+offset_right = 120.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BubbleLabel" type="Label" parent="DialogueLayer/Bubble"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.1, 0.15, 1)
+theme_override_font_sizes/font_size = 13
+text = "气泡对话"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
